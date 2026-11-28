@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mithan Music Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">M</span><span><b>MITHAN</b><small>MUSIC STUDIO</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-link active" data-view="overview"><span>▦</span> Overview</button>
+      <button class="nav-link" data-view="upload"><span>＋</span> Upload music</button>
+      <button class="nav-link" data-view="songs"><span>♫</span> Songs library</button>
+      <button class="nav-link" data-view="artists"><span>◉</span> Artist profiles</button>
+      <div class="sidebar-bottom">
+        <div class="secure-note"><span class="secure-dot"></span><div><b>Private workspace</b><small>Admin access only</small></div></div>
+        <button id="logoutBtn" class="logout-btn" hidden>Sign out ↗</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">MUSIC MANAGEMENT</div><h1 id="pageTitle">Overview</h1></div>
+        <div class="top-right"><span class="status-pill"><i></i> Supabase connected</span><div class="avatar">M</div></div>
+      </header>
+
+      <section id="loginView" class="login-wrap">
+        <div class="login-card">
+          <div class="login-symbol">M</div>
+          <div class="eyebrow">WELCOME BACK</div>
+          <h2>Sign in to your studio</h2>
+          <p class="muted">This private dashboard is reserved for the Mithan Music administrator.</p>
+          <form id="loginForm">
+            <label>Email address</label>
+            <input id="email" type="email" autocomplete="username" placeholder="admin@example.com" required>
+            <label>Password</label>
+            <input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+            <button class="primary-btn full" type="submit">Sign in <span>→</span></button>
+            <p id="loginMessage" class="form-message"></p>
+          </form>
+          <small class="login-foot">Secure authentication powered by Supabase</small>
+        </div>
+      </section>
+
+      <section id="dashboardView" hidden>
+        <section class="view active" id="overviewView">
+          <div class="welcome-banner">
+            <div><div class="eyebrow light">YOUR MUSIC. YOUR CONTROL.</div><h2>Welcome to your studio.</h2><p>Manage your catalogue and publish music to Mithan Music.</p></div>
+            <div class="banner-art">M<span>♪</span></div>
+          </div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-icon">♫</span><p>Total songs</p><strong id="songCount">—</strong><small>In your music library</small></article>
+            <article class="stat-card"><span class="stat-icon">◉</span><p>Artist profiles</p><strong id="artistCount">—</strong><small>Created in this studio</small></article>
+            <article class="stat-card"><span class="stat-icon">☁</span><p>Storage</p><strong>Connected</strong><small>mithan-music bucket</small></article>
+          </div>
+          <div class="section-heading"><div><div class="eyebrow">QUICK ACTIONS</div><h2>What would you like to do?</h2></div></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-go="upload"><span class="quick-icon">＋</span><b>Upload new music</b><small>Add one or multiple audio tracks</small><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-go="artists"><span class="quick-icon">◉</span><b>Create artist profile</b><small>Add an artist photo and biography</small><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" data-go="songs"><span class="quick-icon">♫</span><b>Manage your songs</b><small>Review, edit or remove tracks</small><span class="quick-arrow">↗</span></button>
+          </div>
+          <div class="section-heading"><div><div class="eyebrow">LATEST ADDITIONS</div><h2>Recently uploaded</h2></div><button class="text-btn" data-go="songs">View library →</button></div>
+          <div id="recentSongs" class="song-list"></div>
+        </section>
+
+        <section class="view" id="uploadView">
+          <div class="intro-row"><div><div class="eyebrow">PUBLISH MUSIC</div><h2>Upload tracks</h2><p class="muted">Select multiple audio files to publish them together.</p></div></div>
+          <div class="content-card">
+            <form id="uploadForm">
+              <div class="field-grid">
+                <div class="field"><label>Artist name</label><input id="uploadArtist" placeholder="Artist name" required></div>
+                <div class="field"><label>Album / release</label><input id="uploadAlbum" placeholder="Single or album name"></div>
+              </div>
+              <div class="field"><label>Audio files <span class="required">*</span></label>
+                <label class="dropzone" for="audioFiles"><span class="upload-symbol">↑</span><b>Choose MP3 or audio files</b><small>Multiple files supported · MP3 recommended</small><span id="audioFileNames" class="file-names">No files selected</span></label>
+                <input id="audioFiles" type="file" accept="audio/*,.mp3" multiple required hidden>
+              </div>
+              <div class="field"><label>Cover image <span class="optional">Optional · shared by selected tracks</span></label>
+                <label class="cover-picker" for="coverFile"><span class="cover-preview" id="coverPreview">＋</span><span><b>Choose cover artwork</b><small>JPG, PNG or WebP</small></span><span class="browse">Browse</span></label>
+                <input id="coverFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              </div>
+              <div class="notice">Each audio file will be added as a separate song. Its title is taken from the file name; you can edit it later in Songs Library.</div>
+              <button class="primary-btn" type="submit" id="uploadSubmit">Upload selected tracks <span>→</span></button>
+              <div id="uploadProgress" class="progress-area" hidden><div class="progress-track"><div id="progressBar"></div></div><p id="progressText">Preparing upload…</p></div>
+              <p id="uploadMessage" class="form-message"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="songsView">
+          <div class="section-heading"><div><div class="eyebrow">YOUR CATALOGUE</div><h2>Songs library</h2><p class="muted">Edit song details or remove tracks from the public catalogue.</p></div><button class="primary-btn compact" data-go="upload">＋ Upload songs</button></div>
+          <div class="content-card"><div id="allSongs" class="song-list"></div></div>
+        </section>
+
+        <section class="view" id="artistsView">
+          <div class="intro-row"><div><div class="eyebrow">ARTIST MANAGEMENT</div><h2>Artist profiles</h2><p class="muted">Create a profile with a photo and biography.</p></div></div>
+          <div class="content-card">
+            <form id="artistForm">
+              <div class="field"><label>Artist name <span class="required">*</span></label><input id="artistName" required placeholder="Enter artist name"></div>
+              <div class="field"><label>Biography</label><textarea id="artistBio" rows="4" placeholder="Write a short artist biography…"></textarea></div>
+              <div class="field"><label>Artist photo</label><input id="artistPhoto" type="file" accept="image/*" class="file-input"></div>
+              <button class="primary-btn" type="submit" id="artistSubmit">Save artist profile <span>→</span></button>
+              <p id="artistMessage" class="form-message"></p>
+            </form>
+          </div>
+          <div class="section-heading"><div><div class="eyebrow">YOUR ARTISTS</div><h2>Saved profiles</h2></div></div>
+          <div id="artistList" class="artist-grid"></div>
+        </section>
+      </section>
+      <footer>© <span id="year"></span> Mithan Music Studio <span>·</span> Independent admin dashboard</footer>
+    </main>
+  </div>
+
+  <dialog id="editDialog" class="edit-dialog">
+    <form id="editForm" method="dialog">
+      <div class="dialog-head"><div><div class="eyebrow">SONG DETAILS</div><h2>Edit track</h2></div><button type="button" class="close-btn" id="closeDialog">×</button></div>
+      <input id="editId" type="hidden">
+      <label>Song title</label><input id="editTitle" required>
+      <label>Artist</label><input id="editArtist">
+      <label>Album</label><input id="editAlbum">
+      <div class="dialog-actions"><button type="button" class="secondary-btn" id="cancelEdit">Cancel</button><button type="submit" class="primary-btn">Save changes</button></div>
+      <p id="editMessage" class="form-message"></p>
+    </form>
+  </dialog>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
