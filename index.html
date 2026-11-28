@@ -8,7 +8,6 @@
   <title>Mithan Music Studio</title>
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
 <div class="shell">
@@ -21,16 +20,11 @@
         <small>STUDIO</small>
       </div>
     </div>
-
-    <div class="top-right">
-      <span>Admin Studio</span>
-    </div>
-
+    <div class="top-right">Admin Studio</div>
     <button id="logoutBtn" class="small-btn" hidden>Logout</button>
   </header>
 
   <!-- LOGIN -->
-
   <main id="loginView" class="login-view">
     <div class="login-card">
       <div class="eyebrow">MITHAN MUSIC STUDIO</div>
@@ -40,57 +34,27 @@
       <form id="loginForm">
         <div class="field">
           <label>Email address</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter admin email"
-            required
-          >
+          <input id="email" type="email" placeholder="Admin email" required>
         </div>
-
         <div class="field">
           <label>Password</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Enter password"
-            required
-          >
+          <input id="password" type="password" placeholder="Password" required>
         </div>
-
-        <button class="primary-btn" type="submit">
-          Sign in <span>→</span>
-        </button>
-
+        <button class="primary-btn" type="submit">Sign in →</button>
         <p id="loginMessage" class="form-message"></p>
       </form>
     </div>
   </main>
 
   <!-- DASHBOARD -->
-
   <main id="dashboardView" hidden>
 
     <aside class="sidebar">
-
       <div class="sidebar-heading">WORKSPACE</div>
-
-      <button class="nav-link active" data-view="overview">
-        Overview
-      </button>
-
-      <button class="nav-link" data-view="upload">
-        Upload music
-      </button>
-
-      <button class="nav-link" data-view="songs">
-        Songs library
-      </button>
-
-      <button class="nav-link" data-view="artists">
-        Artist profiles
-      </button>
-
+      <button class="nav-link active" data-view="overview">Overview</button>
+      <button class="nav-link" data-view="upload">Upload music</button>
+      <button class="nav-link" data-view="songs">Songs library</button>
+      <button class="nav-link" data-view="artists">Artist profiles</button>
     </aside>
 
     <section class="main-content">
@@ -103,96 +67,54 @@
       </div>
 
       <!-- OVERVIEW -->
-
       <section class="view active" id="overviewView">
-
         <div class="stats-grid">
-
           <div class="stat-card">
             <span>Total songs</span>
             <h2 id="songCount">0</h2>
           </div>
-
           <div class="stat-card">
             <span>Total artists</span>
             <h2 id="artistCount">0</h2>
           </div>
-
         </div>
 
         <div class="content-card">
           <div class="section-heading">
             <h3>Recently uploaded</h3>
-            <button class="text-btn" data-go="songs">
-              View all →
-            </button>
+            <button class="text-btn" data-go="songs">View all →</button>
           </div>
-
           <div id="recentSongs">
             <div class="empty-state">Loading songs...</div>
           </div>
         </div>
 
-        <div class="quick-actions">
-          <button class="primary-btn" data-go="upload">
-            Upload new music →
-          </button>
-        </div>
-
+        <button class="primary-btn" data-go="upload">Upload new music →</button>
       </section>
 
-      <!-- UPLOAD MUSIC -->
-
+      <!-- UPLOAD -->
       <section class="view" id="uploadView">
-
         <div class="intro-row">
           <div>
             <div class="eyebrow">PUBLISH MUSIC</div>
             <h2>Upload tracks</h2>
-            <p class="muted">
-              Select multiple audio files and add individual details for every song.
-            </p>
+            <p class="muted">Add individual details to every song.</p>
           </div>
         </div>
 
         <div class="content-card">
-
           <form id="uploadForm">
 
             <div class="field">
-
-              <label>
-                Audio files <span class="required">*</span>
-              </label>
-
+              <label>Audio files <span class="required">*</span></label>
               <label class="dropzone" for="audioFiles">
-
                 <span class="upload-symbol">↑</span>
-
                 <b>Choose MP3 or audio files</b>
-
-                <small>
-                  Multiple files supported · MP3 recommended
-                </small>
-
-                <span id="audioFileNames" class="file-names">
-                  No files selected
-                </span>
-
+                <small>Multiple files supported · MP3 recommended</small>
+                <span id="audioFileNames" class="file-names">No files selected</span>
               </label>
-
-              <input
-                id="audioFiles"
-                type="file"
-                accept="audio/*,.mp3"
-                multiple
-                required
-                hidden
-              >
-
+              <input id="audioFiles" type="file" accept="audio/*,.mp3" multiple required hidden>
             </div>
-
-            <!-- INDIVIDUAL SONG DETAILS -->
 
             <div id="trackDetails"></div>
 
@@ -201,122 +123,66 @@
               All selected songs can be uploaded together.
             </div>
 
-            <button
-              class="primary-btn"
-              type="submit"
-              id="uploadSubmit"
-            >
-              Upload selected tracks <span>→</span>
+            <button class="primary-btn" type="submit" id="uploadSubmit">
+              Upload selected tracks →
             </button>
 
-            <div
-              id="uploadProgress"
-              class="progress-area"
-              hidden
-            >
+            <div id="uploadProgress" class="progress-area" hidden>
               <div class="progress-track">
                 <div id="progressBar"></div>
               </div>
-
-              <p id="progressText">
-                Preparing upload…
-              </p>
+              <p id="progressText">Preparing upload...</p>
             </div>
 
             <p id="uploadMessage" class="form-message"></p>
-
           </form>
-
         </div>
-
       </section>
 
-      <!-- SONGS LIBRARY -->
-
+      <!-- SONGS -->
       <section class="view" id="songsView">
-
         <div class="intro-row">
           <div>
             <div class="eyebrow">YOUR CATALOGUE</div>
             <h2>Songs library</h2>
-            <p class="muted">
-              Manage your published music.
-            </p>
+            <p class="muted">Manage your published music.</p>
           </div>
-
-          <button class="primary-btn" data-go="upload">
-            + Upload music
-          </button>
+          <button class="primary-btn" data-go="upload">+ Upload music</button>
         </div>
-
         <div class="content-card">
           <div id="allSongs">
             <div class="empty-state">Loading songs...</div>
           </div>
         </div>
-
       </section>
 
-      <!-- ARTIST PROFILES -->
-
+      <!-- ARTISTS -->
       <section class="view" id="artistsView">
-
         <div class="intro-row">
           <div>
             <div class="eyebrow">ARTIST MANAGEMENT</div>
             <h2>Artist profiles</h2>
-            <p class="muted">
-              Create and manage artist information.
-            </p>
           </div>
         </div>
 
         <div class="content-card">
-
           <h3>Add artist profile</h3>
-
           <form id="artistForm">
-
             <div class="field">
               <label>Artist name</label>
-              <input
-                id="artistName"
-                type="text"
-                placeholder="Artist name"
-                required
-              >
+              <input id="artistName" type="text" placeholder="Artist name" required>
             </div>
-
             <div class="field">
               <label>Artist biography</label>
-              <textarea
-                id="artistBio"
-                placeholder="Write artist biography"
-                rows="4"
-              ></textarea>
+              <textarea id="artistBio" rows="4" placeholder="Write artist biography"></textarea>
             </div>
-
             <div class="field">
               <label>Artist photo</label>
-              <input
-                id="artistPhoto"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-              >
+              <input id="artistPhoto" type="file" accept="image/png,image/jpeg,image/webp">
             </div>
-
-            <button
-              class="primary-btn"
-              type="submit"
-              id="artistSubmit"
-            >
-              Save artist profile →
-            </button>
-
+            <button class="primary-btn" type="submit" id="artistSubmit">Save artist profile →</button>
             <p id="artistMessage" class="form-message"></p>
-
           </form>
-
         </div>
 
         <div class="content-card">
@@ -325,73 +191,52 @@
             <div class="empty-state">Loading artists...</div>
           </div>
         </div>
-
       </section>
 
     </section>
-
   </main>
-
 </div>
 
-<!-- EDIT SONG DIALOG -->
-
+<!-- EDIT SONG -->
 <dialog id="editDialog">
-
   <div class="dialog-content">
-
     <div class="section-heading">
       <h3>Edit song</h3>
-      <button id="closeDialog" class="small-btn" type="button">
-        ✕
-      </button>
+      <button id="closeDialog" class="small-btn" type="button">✕</button>
     </div>
 
     <form id="editForm">
-
       <input type="hidden" id="editId">
 
       <div class="field">
         <label>Song title</label>
-        <input id="editTitle" type="text" required>
+        <input id="editTitle" required>
       </div>
-
       <div class="field">
         <label>Artist name</label>
-        <input id="editArtist" type="text" required>
+        <input id="editArtist" required>
       </div>
-
       <div class="field">
         <label>Album / release</label>
-        <input id="editAlbum" type="text">
+        <input id="editAlbum">
       </div>
 
       <p id="editMessage" class="form-message"></p>
 
       <div class="dialog-actions">
-        <button
-          id="cancelEdit"
-          class="small-btn"
-          type="button"
-        >
-          Cancel
-        </button>
-
-        <button class="primary-btn" type="submit">
-          Save changes →
-        </button>
+        <button id="cancelEdit" class="small-btn" type="button">Cancel</button>
+        <button class="primary-btn" type="submit">Save changes →</button>
       </div>
-
     </form>
-
   </div>
-
 </dialog>
 
 <footer class="footer">
   <p>© <span id="year"></span> Mithan Music Studio</p>
 </footer>
 
+<!-- IMPORTANT: Supabase library must load first -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="script.js"></script>
 

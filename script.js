@@ -1,6 +1,17 @@
 
 (() => {
   const $ = id => document.getElementById(id);
+
+  if (!window.supabase) {
+    alert("Supabase library could not load. Please refresh the page.");
+    return;
+  }
+
+  if (!window.MITHAN_SUPABASE_URL || !window.MITHAN_SUPABASE_ANON_KEY) {
+    alert("Supabase configuration is missing. Check config.js.");
+    return;
+  }
+
   const client = window.supabase.createClient(
     window.MITHAN_SUPABASE_URL,
     window.MITHAN_SUPABASE_ANON_KEY
@@ -72,9 +83,10 @@
     b.addEventListener("click", () => navigate(b.dataset.go))
   );
 
+  // LOGIN
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
-    message("loginMessage", "Signing in…");
+    message("loginMessage", "Signing in...");
 
     const { data, error } = await client.auth.signInWithPassword({
       email: $("email").value.trim(),
@@ -116,6 +128,7 @@
     }
   }
 
+  // SONGS LIBRARY
   async function loadSongs() {
     const { data, error } = await client
       .from("songs")
@@ -189,6 +202,7 @@
     });
   }
 
+  // ARTISTS
   async function loadArtists() {
     const { data, error } = await client
       .from("artists")
@@ -218,7 +232,6 @@
       else pic.textContent = "◉";
 
       const details = document.createElement("div");
-
       const name = document.createElement("b");
       name.textContent = a.name;
 
@@ -241,8 +254,7 @@
     }
   }
 
-  // CREATE INDIVIDUAL SONG DETAILS
-
+  // INDIVIDUAL TRACK CARDS
   function createTrackCard(file, index) {
     const card = document.createElement("div");
     card.className = "content-card";
@@ -279,30 +291,12 @@
       return { wrapper, input };
     }
 
-    const title = makeField(
-      "Song title",
-      "Enter song title",
-      fileTitle(file.name),
-      true
-    );
-
-    const artist = makeField(
-      "Artist name",
-      "Enter artist name",
-      "",
-      true
-    );
-
-    const album = makeField(
-      "Album / release",
-      "Enter album or single name",
-      "",
-      false
-    );
+    const title = makeField("Song title", "Enter song title", fileTitle(file.name), true);
+    const artist = makeField("Artist name", "Enter artist name", "", true);
+    const album = makeField("Album / release", "Enter album or single name", "", false);
 
     const coverWrapper = document.createElement("div");
     coverWrapper.className = "field";
-    coverWrapper.style.marginTop = "10px";
 
     const coverLabel = document.createElement("label");
     coverLabel.textContent = "Cover image (Optional)";
@@ -315,10 +309,14 @@
     preview.textContent = "No cover selected";
     preview.style.marginTop = "10px";
     preview.style.fontSize = "13px";
-    preview.style.opacity = ".7";
+
+    let previewUrl = null;
 
     coverInput.addEventListener("change", () => {
       const cover = coverInput.files[0];
+
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = null;
 
       if (!cover) {
         preview.textContent = "No cover selected";
@@ -326,12 +324,12 @@
         return;
       }
 
-      const url = URL.createObjectURL(cover);
+      previewUrl = URL.createObjectURL(cover);
       preview.textContent = "";
       preview.style.width = "100px";
       preview.style.height = "100px";
       preview.style.borderRadius = "10px";
-      preview.style.backgroundImage = `url("${url}")`;
+      preview.style.backgroundImage = `url("${previewUrl}")`;
       preview.style.backgroundSize = "cover";
       preview.style.backgroundPosition = "center";
     });
@@ -362,14 +360,14 @@
     root.innerHTML = "";
 
     trackEntries.forEach((track, index) => {
-      const card = createTrackCard(track.file, index);
+      const item = createTrackCard(track.file, index);
 
-      track.titleInput = card.titleInput;
-      track.artistInput = card.artistInput;
-      track.albumInput = card.albumInput;
-      track.coverInput = card.coverInput;
+      track.titleInput = item.titleInput;
+      track.artistInput = item.artistInput;
+      track.albumInput = item.albumInput;
+      track.coverInput = item.coverInput;
 
-      root.append(card.card);
+      root.append(item.card);
     });
   }
 
@@ -385,8 +383,7 @@
     message("uploadMessage", "");
   });
 
-  // UPLOAD ALL SONGS
-
+  // UPLOAD TRACKS
   $("uploadForm").addEventListener("submit", async e => {
     e.preventDefault();
 
@@ -397,7 +394,7 @@
 
     for (const track of trackEntries) {
       if (!track.titleInput.value.trim() || !track.artistInput.value.trim()) {
-        message("uploadMessage", "Please enter the song title and artist name for every track.", true);
+        message("uploadMessage", "Enter the title and artist name for every track.", true);
         return;
       }
     }
@@ -455,7 +452,6 @@
           };
 
           const { error } = await client.from("songs").insert(record);
-
           if (error) throw error;
 
           uploaded++;
@@ -465,10 +461,8 @@
         }
 
         done++;
-
         $("progressBar").style.width = `${done / total * 100}%`;
-        $("progressText").textContent =
-          `Processed ${done} of ${total} tracks`;
+        $("progressText").textContent = `Processed ${done} of ${total} tracks`;
       }
 
       if (failed.length) {
@@ -478,10 +472,7 @@
           true
         );
       } else {
-        message(
-          "uploadMessage",
-          `Successfully uploaded ${uploaded} track(s).`
-        );
+        message("uploadMessage", `Successfully uploaded ${uploaded} track(s).`);
       }
 
       $("audioFiles").value = "";
@@ -498,22 +489,20 @@
     }
   });
 
-  // ARTIST PROFILES
-
+  // ADD ARTIST
   $("artistForm").addEventListener("submit", async e => {
     e.preventDefault();
 
     const btn = $("artistSubmit");
     btn.disabled = true;
-    message("artistMessage", "Saving profile…");
+    message("artistMessage", "Saving profile...");
 
     try {
       let photoUrl = null;
       const photo = $("artistPhoto").files[0];
 
       if (photo) {
-        const path =
-          `artists/${Date.now()}_${safeName(photo.name)}`;
+        const path = `artists/${Date.now()}_${safeName(photo.name)}`;
 
         const up = await client.storage
           .from(window.MITHAN_BUCKET)
@@ -523,7 +512,6 @@
           });
 
         if (up.error) throw up.error;
-
         photoUrl = publicUrl(path);
       }
 
@@ -547,24 +535,17 @@
   });
 
   // EDIT SONG
-
   function openEdit(song) {
     $("editId").value = song.id;
     $("editTitle").value = song.title || "";
     $("editArtist").value = song.artist || "";
     $("editAlbum").value = song.album || "";
-
     $("editMessage").textContent = "";
     $("editDialog").showModal();
   }
 
-  $("closeDialog").addEventListener("click", () =>
-    $("editDialog").close()
-  );
-
-  $("cancelEdit").addEventListener("click", () =>
-    $("editDialog").close()
-  );
+  $("closeDialog").addEventListener("click", () => $("editDialog").close());
+  $("cancelEdit").addEventListener("click", () => $("editDialog").close());
 
   $("editForm").addEventListener("submit", async e => {
     e.preventDefault();
@@ -589,7 +570,6 @@
   });
 
   // DELETE SONG
-
   async function deleteSong(song) {
     if (!confirm(`Remove "${song.title}" from the songs catalogue?`)) return;
 
