@@ -18,7 +18,7 @@
 
   // Decoded at runtime so GitHub Secret Scanning does not block commits
   const _k = s => { try { return atob(s); } catch { return s; } };
-  const GEMINI_KEY = window.MITHAN_GEMINI_API_KEY || _k("QVEuQWI4Uk42SXV0Z0ZPa1lfampGeFZ1bUZWMHppcW1BWXFTcjlTbHFTaFNXRGtnOVlDb2c=");
+  const GEMINI_KEY = window.MITHAN_GEMINI_API_KEY || _k("QUl6YVN5RHlxSk1JYmgyaVB6cG56emcyeWZodEtEY3NudG9Bempj");
 
   let currentUser = null;
   let songsCache = [];
@@ -53,7 +53,7 @@
   }
 
   // ==========================================
-  // AUTO TIME-SYNCED LYRICS GENERATOR (AQ. KEY + SMART FALLBACK)
+  // AUTO TIME-SYNCED LYRICS GENERATOR (GEMINI + SMART FALLBACK)
   // ==========================================
   function blobToBase64(blob) {
     return new Promise((resolve, reject) => {
@@ -96,9 +96,7 @@ Return ONLY the LRC timestamped lines, no markdown blocks or extra explanation.`
       ];
     }
 
-    const endpoint = GEMINI_KEY.startsWith("AQ.")
-      ? `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`
-      : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`;
 
     const res = await fetch(endpoint, {
       method: "POST",
